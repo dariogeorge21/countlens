@@ -26,6 +26,18 @@ export type Counter = {
 
 export type SortOption = "manual" | "name" | "value" | "updated" | "created";
 
+export const SORT_OPTIONS: {
+  value: SortOption;
+  label: string;
+  shortLabel: string;
+}[] = [
+  { value: "manual", label: "Manual Order", shortLabel: "Manual" },
+  { value: "name", label: "Name (A-Z)", shortLabel: "Name" },
+  { value: "value", label: "Highest Value", shortLabel: "Value" },
+  { value: "updated", label: "Recently Updated", shortLabel: "Updated" },
+  { value: "created", label: "Recently Created", shortLabel: "Created" },
+];
+
 export type PaletteColor = {
   name: string;
   value: string;

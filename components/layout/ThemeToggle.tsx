@@ -10,16 +10,25 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 
 const emptySubscribe = () => () => {};
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+  className?: string;
+}
+
+export function ThemeToggle({ className }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" className="w-9 h-9 rounded-xl opacity-0">
+      <Button
+        variant="ghost"
+        size="icon"
+        className={cn("w-8 h-8 rounded-lg opacity-0", className)}
+      >
         <Sun className="h-4 w-4" />
       </Button>
     );
@@ -31,7 +40,10 @@ export function ThemeToggle() {
         <Button
           variant="ghost"
           size="icon"
-          className="w-9 h-9 rounded-xl text-muted-foreground hover:text-foreground"
+          className={cn(
+            "w-8 h-8 rounded-lg text-muted-foreground hover:text-foreground border border-border/60 bg-secondary/20 hover:bg-secondary/60",
+            className
+          )}
           aria-label="Toggle theme"
         >
           {theme === "dark" ? (

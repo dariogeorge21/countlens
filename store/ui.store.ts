@@ -12,6 +12,7 @@ interface UIState {
   historyCounterId: string | null;
   isSettingsOpen: boolean;
   isShortcutsOpen: boolean;
+  isMobileSearchOpen: boolean;
   focusedCounterId: string | null;
 
   setSearchQuery: (query: string) => void;
@@ -25,6 +26,8 @@ interface UIState {
   closeHistory: () => void;
   setSettingsOpen: (open: boolean) => void;
   setShortcutsOpen: (open: boolean) => void;
+  setMobileSearchOpen: (open: boolean) => void;
+  toggleMobileSearch: () => void;
   setFocusedCounterId: (id: string | null) => void;
 }
 
@@ -37,6 +40,7 @@ export const useUIStore = create<UIState>((set) => ({
   historyCounterId: null,
   isSettingsOpen: false,
   isShortcutsOpen: false,
+  isMobileSearchOpen: false,
   focusedCounterId: null,
 
   setSearchQuery: (query) => set({ searchQuery: query }),
@@ -50,5 +54,7 @@ export const useUIStore = create<UIState>((set) => ({
   closeHistory: () => set({ historyCounterId: null }),
   setSettingsOpen: (open) => set({ isSettingsOpen: open }),
   setShortcutsOpen: (open) => set({ isShortcutsOpen: open }),
+  setMobileSearchOpen: (open) => set({ isMobileSearchOpen: open }),
+  toggleMobileSearch: () => set((s) => ({ isMobileSearchOpen: !s.isMobileSearchOpen })),
   setFocusedCounterId: (id) => set({ focusedCounterId: id }),
 }));
