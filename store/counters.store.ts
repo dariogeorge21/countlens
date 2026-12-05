@@ -73,43 +73,8 @@ export const useCountersStore = create<CountersState>((set, get) => ({
 
       const isAvailable = repository.isAvailable();
 
-      // If database is empty, seed with 2 friendly starter counters to demonstrate features
-      let initialCounters = savedCounters;
-      if (initialCounters.length === 0) {
-        const starter1 = createCounter({
-          name: "Daily Water (Glasses)",
-          initialValue: 0,
-          value: 3,
-          step: 1,
-          min: 0,
-          max: 8,
-          limitBehavior: "stop",
-          color: "#06b6d4",
-          icon: "Droplets",
-          pinned: true,
-          order: 0,
-        });
-
-        const starter2 = createCounter({
-          name: "Deep Work Sessions",
-          initialValue: 0,
-          value: 2,
-          step: 1,
-          min: 0,
-          max: null,
-          limitBehavior: "stop",
-          color: "#6366f1",
-          icon: "Flame",
-          pinned: false,
-          order: 1,
-        });
-
-        initialCounters = [starter1, starter2];
-        await repository.saveCounters(initialCounters);
-      }
-
       set({
-        counters: initialCounters,
+        counters: savedCounters,
         settings: savedSettings,
         isHydrated: true,
         storageStatus: isAvailable ? "ready" : "fallback",
