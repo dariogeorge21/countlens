@@ -13,8 +13,9 @@ export function LevelBadge() {
     <button
       type="button"
       onClick={() => setAchievementsOpen(true)}
-      className="group relative flex items-center gap-2.5 h-8 px-2.5 rounded-lg bg-background/80 hover:bg-secondary/70 border border-border/80 transition-all duration-150 cursor-pointer select-none shadow-2xs hover:border-foreground/20"
+      className="group relative overflow-hidden flex items-center gap-2 h-8 px-2 sm:px-2.5 rounded-lg bg-background/80 hover:bg-secondary/70 border border-border/80 transition-all duration-150 cursor-pointer select-none shadow-2xs hover:border-foreground/20"
       title={`Level ${progression.level} • ${progression.levelTitle} (${progression.currentLevelXp} / ${progression.nextLevelXp} XP)`}
+      aria-label={`Level ${progression.level}, ${progression.levelTitle}. Open badges and milestones`}
     >
       {/* Precision Level Pill */}
       <div className="flex items-center gap-1">
@@ -26,11 +27,10 @@ export function LevelBadge() {
         </span>
       </div>
 
-      {/* Hairline Divider */}
-      <span className="h-3.5 w-[1px] bg-border/80" />
+      {/* Hairline Divider & Title/Progress on wide screens */}
+      <span className="hidden xl:inline-block h-3.5 w-[1px] bg-border/80" />
 
-      {/* Title & Micro Progress Meter */}
-      <div className="hidden md:flex flex-col items-start gap-1">
+      <div className="hidden xl:flex flex-col items-start gap-1">
         <span className="text-[10px] font-semibold text-foreground/80 leading-none tracking-tight group-hover:text-foreground transition-colors">
           {progression.levelTitle}
         </span>
@@ -41,6 +41,13 @@ export function LevelBadge() {
           />
         </div>
       </div>
+
+      {/* Compact bottom XP hairline for mobile & tablet */}
+      <span
+        aria-hidden="true"
+        className="xl:hidden absolute bottom-0 left-0 h-[2px] bg-indigo-500/75 transition-all duration-300"
+        style={{ width: `${progression.percentToNext}%` }}
+      />
     </button>
   );
 }

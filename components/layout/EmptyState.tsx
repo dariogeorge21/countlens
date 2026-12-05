@@ -19,12 +19,12 @@ export function EmptyState() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center max-w-xl mx-auto py-12 px-4 text-center">
+    <div className="flex flex-col items-center justify-center max-w-xl mx-auto py-6 sm:py-12 px-2 sm:px-4 text-center">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="w-full space-y-6"
+        className="w-full space-y-5 sm:space-y-6"
       >
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold">
           <Gauge className="w-3.5 h-3.5" />
@@ -110,10 +110,11 @@ export function EmptyState() {
             size="lg"
             variant="glow"
             onClick={openCreate}
-            className="rounded-2xl gap-2 font-semibold shadow-xl px-8"
+            className="rounded-2xl gap-2 font-semibold shadow-xl px-6 sm:px-8"
           >
             <Plus className="w-5 h-5" />
-            <span>Create Your First Counter (N)</span>
+            <span>Create Your First Counter</span>
+            <span className="hidden sm:inline">(N)</span>
           </Button>
         </div>
       </motion.div>

@@ -18,7 +18,7 @@ export function StreakFlame() {
       type="button"
       onClick={() => setChallengesOpen(true)}
       className={cn(
-        "group relative flex items-center gap-1.5 h-8 px-2.5 rounded-lg border transition-all duration-150 cursor-pointer select-none shadow-2xs",
+        "group relative flex items-center gap-1 sm:gap-1.5 h-8 px-2 sm:px-2.5 rounded-lg border transition-all duration-150 cursor-pointer select-none shadow-2xs",
         hasStreak
           ? "bg-amber-500/5 hover:bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400"
           : "bg-background/80 hover:bg-secondary/70 border-border/80 text-muted-foreground hover:border-foreground/20"
