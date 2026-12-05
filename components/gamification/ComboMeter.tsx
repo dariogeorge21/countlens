@@ -18,7 +18,7 @@ export function ComboMeter() {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: 0.95 }}
         transition={{ type: "spring", stiffness: 450, damping: 28 }}
-        className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"
+        className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-6 left-1/2 -translate-x-1/2 z-40 md:z-50 pointer-events-none"
       >
         <div className="flex flex-col items-center px-3.5 py-1.5 rounded-full bg-foreground text-background shadow-2xl border border-background/20 select-none font-mono">
           <div className="flex items-center gap-2 text-xs font-bold tracking-tight">

@@ -58,8 +58,8 @@ export function AchievementsDialog() {
     <Dialog open={isAchievementsOpen} onOpenChange={setAchievementsOpen}>
       <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-6 bg-background/95 backdrop-blur-2xl border-border/80 shadow-2xl">
         <DialogHeader className="pb-3 border-b border-border/60">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
+          <div className="flex items-center justify-between gap-2 pr-8">
+            <div className="space-y-0.5 text-left">
               <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground font-semibold">
                 TELEMETRY CATALOG
               </span>
@@ -68,20 +68,20 @@ export function AchievementsDialog() {
               </DialogTitle>
             </div>
 
-            <div className="px-2.5 py-1 rounded-md bg-secondary/60 border border-border/60 text-xs font-mono font-semibold text-foreground">
+            <div className="px-2.5 py-1 rounded-md bg-secondary/60 border border-border/60 text-xs font-mono font-semibold text-foreground flex-shrink-0">
               {totalUnlocked} / {allBadges.length} Unlocked
             </div>
           </div>
 
           <div className="pt-3">
             <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
-              <TabsList className="grid grid-cols-6 h-8 text-xs font-mono bg-secondary/50 p-0.5 rounded-lg border border-border/60">
-                <TabsTrigger value="all" className="rounded-md text-[11px]">All</TabsTrigger>
-                <TabsTrigger value="starter" className="rounded-md text-[11px]">Origins</TabsTrigger>
-                <TabsTrigger value="consistency" className="rounded-md text-[11px]">Habits</TabsTrigger>
-                <TabsTrigger value="milestone" className="rounded-md text-[11px]">Scale</TabsTrigger>
-                <TabsTrigger value="exploration" className="rounded-md text-[11px]">Tactile</TabsTrigger>
-                <TabsTrigger value="mastery" className="rounded-md text-[11px]">Mastery</TabsTrigger>
+              <TabsList className="grid grid-cols-3 sm:grid-cols-6 h-auto gap-1 text-xs font-mono bg-secondary/50 p-1 rounded-lg border border-border/60">
+                <TabsTrigger value="all" className="rounded-md text-[11px] py-1">All</TabsTrigger>
+                <TabsTrigger value="starter" className="rounded-md text-[11px] py-1">Origins</TabsTrigger>
+                <TabsTrigger value="consistency" className="rounded-md text-[11px] py-1">Habits</TabsTrigger>
+                <TabsTrigger value="milestone" className="rounded-md text-[11px] py-1">Scale</TabsTrigger>
+                <TabsTrigger value="exploration" className="rounded-md text-[11px] py-1">Tactile</TabsTrigger>
+                <TabsTrigger value="mastery" className="rounded-md text-[11px] py-1">Mastery</TabsTrigger>
               </TabsList>
             </Tabs>
           </div>

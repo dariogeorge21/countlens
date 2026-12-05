@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import Image from "next/image";
 import { Header } from "@/components/layout/Header";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { CounterGrid } from "@/components/layout/CounterGrid";
 import { CounterForm } from "@/components/counter/CounterForm";
 import { SettingsDialog } from "@/components/layout/SettingsDialog";
@@ -71,7 +72,7 @@ export default function Home() {
       </main>
 
       {/* Footer Branding */}
-      <footer className="relative z-10 py-6 border-t border-border/40 text-center text-xs text-muted-foreground select-none">
+      <footer className="relative z-10 py-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6 px-4 border-t border-border/40 text-center text-xs text-muted-foreground select-none">
         <p className="font-mono inline-flex items-center justify-center gap-2">
           <Image
             src="/countlens-logo.svg"
@@ -84,6 +85,9 @@ export default function Home() {
           <span>COUNTLENS &bull; Built with tactile motion, 3D depth &amp; local persistence</span>
         </p>
       </footer>
+
+      {/* Mobile Thumb-Zone Bottom Menu Bar */}
+      <MobileBottomNav />
 
       {/* Create Counter Modal */}
       <CounterForm
