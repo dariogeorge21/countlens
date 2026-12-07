@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const LimitBehaviorSchema = z.enum(["stop", "wrap"]);
+export const CounterDirectionSchema = z.enum(["straight", "reverse"]).default("straight");
 
 export const CounterHistoryEntrySchema = z.object({
   t: z.number().int().positive(),
@@ -12,6 +13,7 @@ export const CounterSchema = z
   .object({
     id: z.string().min(1),
     name: z.string().trim().min(1, "Name is required").max(40, "Name must be 40 characters or fewer"),
+    direction: CounterDirectionSchema,
     value: z.number(),
     initialValue: z.number(),
     step: z.number().positive("Step must be positive"),

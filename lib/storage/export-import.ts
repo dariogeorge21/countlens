@@ -10,7 +10,7 @@ export function generateExportJSON(
   const exportPayload: ExportData = {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     exportedAt: Date.now(),
-    counters,
+    counters: counters.map((c) => ({ ...c, direction: c.direction ?? "straight" })),
     settings,
   };
   return JSON.stringify(exportPayload, null, 2);

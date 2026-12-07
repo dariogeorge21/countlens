@@ -3,7 +3,7 @@
 import React from "react";
 import { Plus, Minus } from "lucide-react";
 import { HoldButton } from "@/components/interactions/HoldButton";
-import { canIncrement, canDecrement } from "@/lib/counter-logic";
+import { canIncrement, canDecrement, getCounterDirection } from "@/lib/counter-logic";
 import { Counter } from "@/types/counter";
 
 interface CounterControlsProps {
@@ -21,6 +21,7 @@ export function CounterControls({
 }: CounterControlsProps) {
   const isIncDisabled = !canIncrement(counter);
   const isDecDisabled = !canDecrement(counter);
+  const isReverse = getCounterDirection(counter) === "reverse";
 
   // Quick cycle step: 1 -> 5 -> 10 -> 25 -> 100 -> 1
   const cycleStep = () => {
@@ -37,9 +38,14 @@ export function CounterControls({
       <HoldButton
         onTick={onDecrement}
         icon={<Minus className="w-5 h-5 stroke-[2.5]" />}
-        label="Decrement"
-        variant="decrement"
+        label={isReverse ? "Decrease (countdown)" : "Decrease (reduces XP)"}
+        variant={isReverse ? "increment" : "decrement"}
         disabled={isDecDisabled}
+        className={
+          isReverse
+            ? "flex-1"
+            : "flex-none w-12 text-muted-foreground hover:text-amber-500 hover:border-amber-500/40"
+        }
       />
 
       {/* Step multiplier badge */}
@@ -56,9 +62,14 @@ export function CounterControls({
       <HoldButton
         onTick={onIncrement}
         icon={<Plus className="w-5 h-5 stroke-[2.5]" />}
-        label="Increment"
-        variant="increment"
+        label={isReverse ? "Increase (reduces XP)" : "Increment"}
+        variant={isReverse ? "decrement" : "increment"}
         disabled={isIncDisabled}
+        className={
+          isReverse
+            ? "flex-none w-12 text-muted-foreground hover:text-amber-500 hover:border-amber-500/40"
+            : "flex-1"
+        }
       />
     </div>
   );

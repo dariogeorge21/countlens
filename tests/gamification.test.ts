@@ -1,12 +1,16 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import {
   calculateLevel,
   getRequiredXpForLevel,
   evaluateStreak,
   evaluateCombo,
+  calculatePenaltyXP,
   checkMilestoneCrossing,
   evaluateBadges,
 } from "@/lib/gamification/engine";
+import { useGamificationStore } from "@/store/gamification.store";
+import { BADGES_CATALOG } from "@/lib/gamification/badges-catalog";
+import { createCounter } from "@/lib/counter-logic";
 import { UserProgression } from "@/types/gamification";
 import { Counter } from "@/types/counter";
 
@@ -194,6 +198,122 @@ describe("Gamification Engine Pure Logic", () => {
       expect(unlockedIds).toContain("streak_3");
       expect(earnedXp).toBeGreaterThan(0);
       expect(allBadges.length).toBe(24);
+    });
+  });
+
+  describe("calculatePenaltyXP", () => {
+    it("scales penalty exponentially with consecutive regressions", () => {
+      expect(calculatePenaltyXP(0)).toBe(0);
+      expect(calculatePenaltyXP(1)).toBe(5);
+      expect(calculatePenaltyXP(2)).toBe(10);
+      expect(calculatePenaltyXP(3)).toBe(20);
+      expect(calculatePenaltyXP(4)).toBe(40);
+    });
+  });
+
+  describe("reverse counter milestone crossing", () => {
+    it("detects reaching 0 on a reverse counter", () => {
+      const hit = checkMilestoneCrossing(1, 0, "c-rev", "Countdown", "reverse");
+      expect(hit).not.toBeNull();
+      expect(hit?.milestone).toBe(0);
+      expect(hit?.tier).toBe("medium");
+
+      const upward = checkMilestoneCrossing(10, 11, "c-rev", "Countdown", "reverse");
+      expect(upward).toBeNull();
+    });
+  });
+
+  describe("directional gamification store behavior", () => {
+    beforeEach(() => {
+      useGamificationStore.setState((s) => ({
+        ...s,
+        progression: {
+          ...s.progression,
+          xp: 0,
+          level: 1,
+          lifetimeCounts: 0,
+          todayCounts: 0,
+          lastActiveDate: "",
+          streak: 0,
+          bestStreak: 0,
+          unlockedBadgeIds: BADGES_CATALOG.map((b) => b.id),
+          badgeUnlockTimestamps: {},
+          dailyChallenges: [],
+          weeklyChallenge: null,
+        },
+        combo: { count: 0, multiplier: 1, lastTapTimestamp: 0, isActive: false },
+        regressionCount: 0,
+        highestCombo: 0,
+      }));
+    });
+
+    it("awards XP on straight increase and reduces XP exponentially on straight decrease", () => {
+      const straight = createCounter({ name: "Pushups", direction: "straight" });
+      const store = useGamificationStore.getState();
+
+      // Build up 100 XP directly for clean arithmetic
+      useGamificationStore.setState((s) => ({
+        progression: { ...s.progression, xp: 100 },
+      }));
+
+      // Progress (+1) -> earns base 5 XP
+      store.recordCount(straight, 1, "button", [straight]);
+      expect(useGamificationStore.getState().progression.xp).toBe(105);
+      expect(useGamificationStore.getState().progression.lifetimeCounts).toBe(1);
+
+      // Consecutive decreases (-1) -> exponential penalties: -5, -10, -20
+      store.recordCount(straight, -1, "button", [straight]);
+      expect(useGamificationStore.getState().progression.xp).toBe(100);
+      expect(useGamificationStore.getState().progression.lifetimeCounts).toBe(1);
+
+      store.recordCount(straight, -1, "button", [straight]);
+      expect(useGamificationStore.getState().progression.xp).toBe(90);
+
+      store.recordCount(straight, -1, "button", [straight]);
+      expect(useGamificationStore.getState().progression.xp).toBe(70);
+      expect(useGamificationStore.getState().combo.count).toBe(0);
+
+      // Next increase resets regression streak
+      store.recordCount(straight, 1, "button", [straight]);
+      expect(useGamificationStore.getState().progression.xp).toBe(75);
+      expect(useGamificationStore.getState().regressionCount).toBe(0);
+
+      // Next decrease starts back at -5 XP
+      store.recordCount(straight, -1, "button", [straight]);
+      expect(useGamificationStore.getState().progression.xp).toBe(70);
+    });
+
+    it("awards XP on reverse decrease and reduces XP exponentially on reverse increase", () => {
+      const reverse = createCounter({
+        name: "Tasks Left",
+        direction: "reverse",
+        initialValue: 20,
+      });
+      const store = useGamificationStore.getState();
+
+      useGamificationStore.setState((s) => ({
+        progression: { ...s.progression, xp: 50 },
+      }));
+
+      // Progress (-1 on reverse) -> earns base 5 XP
+      store.recordCount(reverse, -1, "button", [reverse]);
+      expect(useGamificationStore.getState().progression.xp).toBe(55);
+      expect(useGamificationStore.getState().progression.lifetimeCounts).toBe(1);
+
+      // Regression (+1 on reverse) -> exponential penalties: -5, -10, -20
+      store.recordCount(reverse, 1, "button", [reverse]);
+      expect(useGamificationStore.getState().progression.xp).toBe(50);
+      expect(useGamificationStore.getState().progression.lifetimeCounts).toBe(1);
+
+      store.recordCount(reverse, 1, "button", [reverse]);
+      expect(useGamificationStore.getState().progression.xp).toBe(40);
+
+      store.recordCount(reverse, 1, "button", [reverse]);
+      expect(useGamificationStore.getState().progression.xp).toBe(20);
+
+      // Floor at 0 XP
+      store.recordCount(reverse, 1, "button", [reverse]);
+      expect(useGamificationStore.getState().progression.xp).toBe(0);
     });
   });
 });

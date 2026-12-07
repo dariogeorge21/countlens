@@ -6,7 +6,7 @@ import {
   Badge,
 } from "@/types/gamification";
 import { BADGES_CATALOG } from "./badges-catalog";
-import { Counter } from "@/types/counter";
+import { Counter, CounterDirection } from "@/types/counter";
 
 export const LEVEL_TITLES = [
   "Novice Counter",      // Lvl 1
@@ -173,6 +173,18 @@ export function calculateCountXP(multiplier: number): number {
   return baseXP * multiplier;
 }
 
+/**
+ * Calculates exponential XP penalty for consecutive backward/regression actions
+ * (decreasing a straight counter or increasing a reverse counter).
+ * 1st: 5 XP, 2nd: 10 XP, 3rd: 20 XP, 4th: 40 XP, ...
+ */
+export function calculatePenaltyXP(regressionCount: number): number {
+  if (regressionCount <= 0) return 0;
+  const basePenalty = 5;
+  const exponent = Math.min(regressionCount - 1, 10);
+  return basePenalty * Math.pow(2, exponent);
+}
+
 export const MILESTONES: { threshold: number; tier: MilestoneTier }[] = [
   { threshold: 25, tier: "minor" },
   { threshold: 50, tier: "minor" },
@@ -189,8 +201,22 @@ export function checkMilestoneCrossing(
   prevVal: number,
   nextVal: number,
   counterId: string,
-  counterName: string
+  counterName: string,
+  direction: CounterDirection = "straight"
 ): MilestoneHit | null {
+  if (direction === "reverse") {
+    if (prevVal > 0 && nextVal <= 0) {
+      return {
+        counterId,
+        counterName,
+        milestone: 0,
+        tier: "medium",
+        timestamp: Date.now(),
+      };
+    }
+    return null;
+  }
+
   for (const m of MILESTONES) {
     if (prevVal < m.threshold && nextVal >= m.threshold) {
       return {

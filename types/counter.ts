@@ -1,4 +1,5 @@
 export type LimitBehavior = "stop" | "wrap";
+export type CounterDirection = "straight" | "reverse";
 
 export type CounterHistoryEntry = {
   t: number;
@@ -9,6 +10,7 @@ export type CounterHistoryEntry = {
 export type Counter = {
   id: string;
   name: string;
+  direction?: CounterDirection;
   value: number;
   initialValue: number;
   step: number;

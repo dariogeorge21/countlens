@@ -11,6 +11,7 @@ import {
   Trash2,
   Bookmark,
   Share2,
+  TrendingDown,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -33,6 +34,7 @@ import { useGamificationStore } from "@/store/gamification.store";
 import { useUIStore } from "@/store/ui.store";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Counter } from "@/types/counter";
+import { getCounterDirection } from "@/lib/counter-logic";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -190,12 +192,23 @@ export function CounterCard({ counter, className }: CounterCardProps) {
             <CounterIcon name={counter.icon} className="w-4 h-4 stroke-[2.2]" />
           </div>
           <div className="min-w-0">
-            <h3
-              className="font-bold text-sm leading-tight truncate text-foreground group-hover:text-primary transition-colors"
-              title={counter.name}
-            >
-              {counter.name}
-            </h3>
+            <div className="flex items-center gap-1.5">
+              <h3
+                className="font-bold text-sm leading-tight truncate text-foreground group-hover:text-primary transition-colors"
+                title={counter.name}
+              >
+                {counter.name}
+              </h3>
+              {getCounterDirection(counter) === "reverse" && (
+                <span
+                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider bg-indigo-500/15 text-indigo-500 border border-indigo-500/20 flex-shrink-0"
+                  title="Reverse counter: decreasing earns XP, increasing reduces XP"
+                >
+                  <TrendingDown className="w-2.5 h-2.5" />
+                  Rev
+                </span>
+              )}
+            </div>
             <LimitIndicator
               value={counter.value}
               min={counter.min}

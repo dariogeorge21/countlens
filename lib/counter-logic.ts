@@ -1,4 +1,13 @@
-import { Counter, CounterHistoryEntry } from "@/types/counter";
+import { Counter, CounterDirection, CounterHistoryEntry } from "@/types/counter";
+
+export function getCounterDirection(counter: Counter): CounterDirection {
+  return counter.direction ?? "straight";
+}
+
+export function isProgressDelta(counter: Counter, delta: number): boolean {
+  if (delta === 0) return false;
+  return getCounterDirection(counter) === "reverse" ? delta < 0 : delta > 0;
+}
 
 export const MAX_HISTORY_LENGTH = 100;
 
@@ -162,6 +171,7 @@ export function createCounter(
   return {
     id: input.id ?? (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `cnt_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`),
     name: input.name.trim().substring(0, 40) || "Untitled Counter",
+    direction: input.direction ?? "straight",
     value,
     initialValue,
     step: input.step && input.step > 0 ? input.step : 1,

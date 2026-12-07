@@ -11,6 +11,8 @@ import {
   resetCounter,
   undoCounter,
   appendHistory,
+  getCounterDirection,
+  isProgressDelta,
   MAX_HISTORY_LENGTH,
 } from "@/lib/counter-logic";
 import { Counter } from "@/types/counter";
@@ -234,6 +236,22 @@ describe("Counter Pure Logic", () => {
       expect(copy.step).toBe(2);
       expect(copy.color).toBe("#f59e0b");
       expect(copy.history).toEqual([]);
+    });
+  });
+
+  describe("counter direction & progress helpers", () => {
+    it("defaults direction to straight and evaluates progress deltas accurately", () => {
+      const straight = createCounter({ name: "Steps" });
+      expect(getCounterDirection(straight)).toBe("straight");
+      expect(isProgressDelta(straight, 1)).toBe(true);
+      expect(isProgressDelta(straight, -1)).toBe(false);
+      expect(isProgressDelta(straight, 0)).toBe(false);
+
+      const reverse = createCounter({ name: "Countdown", direction: "reverse", initialValue: 50 });
+      expect(getCounterDirection(reverse)).toBe("reverse");
+      expect(isProgressDelta(reverse, -1)).toBe(true);
+      expect(isProgressDelta(reverse, 1)).toBe(false);
+      expect(isProgressDelta(reverse, 0)).toBe(false);
     });
   });
 });

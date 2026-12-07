@@ -16,9 +16,11 @@ import {
   evaluateStreak,
   evaluateCombo,
   calculateCountXP,
+  calculatePenaltyXP,
   checkMilestoneCrossing,
   evaluateBadges,
 } from "@/lib/gamification/engine";
+import { getCounterDirection, isProgressDelta } from "@/lib/counter-logic";
 import {
   generateDailyChallenges,
   generateWeeklyChallenge,
@@ -65,6 +67,7 @@ interface GamificationState {
   usedGestures: Set<string>;
   wrappedCount: number;
   highestCombo: number;
+  regressionCount: number;
 
   // Actions
   hydrate: () => Promise<void>;
@@ -105,6 +108,7 @@ export const useGamificationStore = create<GamificationState>((set, get) => ({
   usedGestures: new Set(["tap"]),
   wrappedCount: 0,
   highestCombo: 0,
+  regressionCount: 0,
 
   hydrate: async () => {
     try {
@@ -174,9 +178,45 @@ export const useGamificationStore = create<GamificationState>((set, get) => ({
   },
 
   recordCount: (counter, delta, gestureType = "button", allCounters = []) => {
+    if (delta === 0) return;
+
     const state = get();
     const now = Date.now();
     const todayStr = getTodayDateString(new Date(now));
+    const direction = getCounterDirection(counter);
+    const isProgress = isProgressDelta(counter, delta);
+
+    // Backward / regression action: no gamification progress, exponential XP penalty
+    if (!isProgress) {
+      if (comboDecayTimer) clearTimeout(comboDecayTimer);
+
+      const nextRegressionCount = state.regressionCount + 1;
+      const penaltyXp = calculatePenaltyXP(nextRegressionCount);
+      const actualPenalty = Math.min(penaltyXp, state.progression.xp);
+      const updatedTotalXp = Math.max(0, state.progression.xp - penaltyXp);
+      const levelData = calculateLevel(updatedTotalXp);
+
+      const updatedProgression: UserProgression = {
+        ...state.progression,
+        ...levelData,
+        xp: updatedTotalXp,
+      };
+
+      set({
+        progression: updatedProgression,
+        combo: { count: 0, multiplier: 1, lastTapTimestamp: 0, isActive: false },
+        regressionCount: nextRegressionCount,
+      });
+
+      if (!state.progression.focusMode && actualPenalty > 0) {
+        toast.warning(`-${actualPenalty} XP (regression penalty)`, {
+          duration: 2000,
+        });
+      }
+
+      repository.saveProgression(updatedProgression);
+      return;
+    }
 
     // 1. Combo calculation
     const newCombo = evaluateCombo(
@@ -231,7 +271,13 @@ export const useGamificationStore = create<GamificationState>((set, get) => ({
     // 5. Milestone crossing check
     const prevVal = counter.value;
     const nextVal = counter.value + delta;
-    const milestoneHit = checkMilestoneCrossing(prevVal, nextVal, counter.id, counter.name);
+    const milestoneHit = checkMilestoneCrossing(
+      prevVal,
+      nextVal,
+      counter.id,
+      counter.name,
+      direction
+    );
 
     if (milestoneHit) {
       soundSynthesizer.playMilestoneFanfare(milestoneHit.tier);
@@ -314,6 +360,7 @@ export const useGamificationStore = create<GamificationState>((set, get) => ({
       progression: finalProgression,
       combo: newCombo,
       highestCombo,
+      regressionCount: 0,
       activeMilestoneHit: milestoneHit ?? state.activeMilestoneHit,
       levelUpCelebration: levelUpModal,
       usedGestures: updatedGestures,

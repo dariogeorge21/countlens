@@ -11,9 +11,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { Counter, COLOR_PALETTE, LimitBehavior } from "@/types/counter";
+import { Counter, CounterDirection, COLOR_PALETTE, LimitBehavior } from "@/types/counter";
 import { AVAILABLE_ICONS, CounterIcon } from "./CounterIcon";
-import { Check } from "lucide-react";
+import { Check, TrendingUp, TrendingDown } from "lucide-react";
 
 interface CounterFormProps {
   open: boolean;
@@ -32,6 +32,9 @@ function CounterFormFields({
   onCancel: () => void;
 }) {
   const [name, setName] = useState(initialCounter?.name ?? "");
+  const [direction, setDirection] = useState<CounterDirection>(
+    initialCounter?.direction ?? "straight"
+  );
   const [initialValue, setInitialValue] = useState(
     initialCounter?.initialValue?.toString() ?? "0"
   );
@@ -84,6 +87,7 @@ function CounterFormFields({
 
     onSubmit({
       name: trimmedName,
+      direction,
       initialValue: parsedInit,
       value: initialCounter ? initialCounter.value : parsedInit,
       step: parsedStep,
@@ -116,6 +120,50 @@ function CounterFormFields({
           required
           autoFocus
         />
+      </div>
+
+      {/* Counter Direction: Straight vs Reverse */}
+      <div className="space-y-1.5">
+        <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Counter Type
+        </label>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => setDirection("straight")}
+            className={`flex flex-col items-start gap-1 p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+              direction === "straight"
+                ? "bg-primary/10 border-primary text-foreground shadow-sm ring-1 ring-primary/30"
+                : "bg-secondary/40 border-border/60 text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
+            }`}
+          >
+            <div className="flex items-center gap-1.5 font-semibold text-xs">
+              <TrendingUp className="w-4 h-4 text-emerald-500" />
+              <span>Straight Counter</span>
+            </div>
+            <span className="text-[11px] leading-snug opacity-80">
+              Count up (+). Increasing earns XP; decreasing reduces XP.
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDirection("reverse")}
+            className={`flex flex-col items-start gap-1 p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+              direction === "reverse"
+                ? "bg-primary/10 border-primary text-foreground shadow-sm ring-1 ring-primary/30"
+                : "bg-secondary/40 border-border/60 text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
+            }`}
+          >
+            <div className="flex items-center gap-1.5 font-semibold text-xs">
+              <TrendingDown className="w-4 h-4 text-indigo-500" />
+              <span>Reverse Counter</span>
+            </div>
+            <span className="text-[11px] leading-snug opacity-80">
+              Countdown (-). Decreasing earns XP; increasing reduces XP.
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Initial Value & Step */}
